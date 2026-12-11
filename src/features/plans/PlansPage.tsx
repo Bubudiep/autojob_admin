@@ -1,0 +1,37 @@
+import { api, type Plan } from "@/api";
+import { ResourcePage } from "@/components/resource/ResourcePage";
+import { ActiveBadge } from "@/components/ui/status";
+import { money } from "@/lib/format";
+
+export default function PlansPage() {
+  return (
+    <ResourcePage<Plan>
+      title="Gói dịch vụ"
+      description="Giới hạn số tài khoản và dung lượng của từng gói. Để trống = không giới hạn."
+      resource={api.plans}
+      searchable={false}
+      defaultOrdering=""
+      columns={[
+        { key: "name", header: "Gói", render: (p) => <div><p className="font-medium">{p.name}</p><p className="font-mono text-xs text-slate-500">{p.code}</p></div> },
+        { key: "price_per_month", header: "Giá / tháng", render: (p) => money(p.price_per_month) },
+        { key: "max_users", header: "Tài khoản", render: (p) => p.max_users ?? "∞" },
+        { key: "max_storage_mb", header: "Dung lượng", render: (p) => (p.max_storage_mb ? `${p.max_storage_mb} MB` : "∞") },
+        { key: "companies_count", header: "Công ty dùng" },
+        { key: "is_active", header: "Bán", render: (p) => <ActiveBadge active={p.is_active} on="Đang bán" off="Ngừng bán" /> },
+      ]}
+      fields={[
+        { name: "code", label: "Mã gói", required: true },
+        { name: "name", label: "Tên gói", required: true },
+        { name: "price_per_month", label: "Giá / tháng", type: "money" },
+        { name: "order", label: "Thứ tự", type: "number" },
+        { name: "max_users", label: "Số tài khoản tối đa", type: "number" },
+        { name: "max_storage_mb", label: "Dung lượng tối đa (MB)", type: "number" },
+        { name: "is_active", label: "Đang bán", type: "checkbox" },
+        { name: "description", label: "Mô tả", type: "textarea" },
+      ]}
+      createDefaults={{ is_active: true, order: 0 }}
+      canCreate canEdit canDelete={(p) => p.companies_count === 0}
+      createLabel="Thêm gói"
+    />
+  );
+}
