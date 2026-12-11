@@ -213,7 +213,8 @@ export function AccountsTable({ companyId }: { companyId?: number }) {
         { name: "is_active", label: "Đang hoạt động", type: "checkbox" },
         { name: "must_change_password", label: "Bắt đổi mật khẩu lần đăng nhập tới", type: "checkbox" },
       ]}
-      createDefaults={{ role: "owner", is_active: true, must_change_password: true, ...(companyId ? { company: companyId } : {}) }}
+      createDefaults={{ role: "owner", is_active: true, must_change_password: true }}
+      createExtra={companyId ? { company: companyId } : undefined}
       canCreate canEdit canDelete
       createLabel="Thêm tài khoản"
     />

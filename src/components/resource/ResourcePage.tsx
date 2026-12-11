@@ -27,6 +27,8 @@ export type ResourcePageProps<T extends Row> = {
   canDelete?: boolean | ((row: T) => boolean);
   createLabel?: string;
   createDefaults?: Record<string, unknown>;
+  /** Giá trị luôn gửi kèm khi tạo mới dù không có ô nhập (vd company khi đang ở trang của 1 công ty). */
+  createExtra?: Record<string, unknown>;
   rowActions?: (row: T) => ReactNode;
   onRowClick?: (row: T) => void;
   headerActions?: ReactNode;
@@ -46,7 +48,7 @@ export function ResourcePage<T extends Row>(props: ResourcePageProps<T>) {
   const {
     title, description, resource, columns, fields, filters = [], searchable = true, searchPlaceholder = "Tìm kiếm…",
     params: baseParams, defaultOrdering = "-created_at", canCreate, canEdit, canDelete, createLabel = "Thêm mới",
-    createDefaults, rowActions, onRowClick, headerActions, emptyText = "Chưa có dữ liệu", formSize = "lg", embedded,
+    createDefaults, createExtra, rowActions, onRowClick, headerActions, emptyText = "Chưa có dữ liệu", formSize = "lg", embedded,
   } = props;
 
   const [page, setPage] = useState(1);
@@ -279,7 +281,9 @@ export function ResourcePage<T extends Row>(props: ResourcePageProps<T>) {
             initial={initial}
             isEdit={editing !== "new"}
             onSubmit={async (payload) => {
-              await save.mutateAsync({ id: editing === "new" ? null : (editing as T).id, data: payload as Partial<T> });
+              const isNew = editing === "new";
+              const data = (isNew ? { ...createExtra, ...payload } : payload) as Partial<T>;
+              await save.mutateAsync({ id: isNew ? null : (editing as T).id, data });
               setEditing(null);
             }}
           />
