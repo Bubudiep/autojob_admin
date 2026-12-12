@@ -12,14 +12,15 @@ import {
   LuPackage,
   LuPanelLeftClose,
   LuPanelLeftOpen,
+  LuRefreshCw,
   LuSearch,
   LuUsers,
-  LuX,
 } from "react-icons/lu";
 import { matchPath, Outlet, useLocation, useNavigate } from "react-router";
 
 import { useAuth } from "@/auth/AuthProvider";
 import { cn } from "@/lib/cn";
+import { hideSplash } from "@/lib/splash";
 
 /**
  * Khung trang quản trị nền tảng — tham khảo AdminShell của reMini (kiểu Jira / Figma):
@@ -87,6 +88,9 @@ export function AdminShell() {
     setMobileOpen(false);
   }, [pathname]);
 
+  // Khung đã vẽ (đã qua RequirePlatformAdmin) → tắt splash điện thoại
+  useEffect(hideSplash, []);
+
   const breadcrumb: ReactNode[] = ["Quản trị nền tảng"];
   if (group && group.title !== item?.label) breadcrumb.push(group.title);
   if (item) breadcrumb.push(item.label);
@@ -104,25 +108,8 @@ export function AdminShell() {
         onOpenSearch={() => setPaletteOpen(true)}
       />
 
-      {/* MobileSidebar — ngăn kéo trái trên điện thoại */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-slate-950/40" onClick={() => setMobileOpen(false)} />
-          <div data-ui="MobileSidebar" className="absolute inset-y-0 left-0 flex w-66 flex-col bg-white p-3 shadow-overlay">
-            <div className="mb-3 flex items-center justify-between">
-              <Logo />
-              <IconButton label="Đóng menu" onClick={() => setMobileOpen(false)}>
-                <LuX size={16} />
-              </IconButton>
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto">
-              <SidebarNav active={item?.to} mini={false} onSelect={go} />
-            </div>
-            <div className="mt-3 border-t border-slate-200 pt-3">
-              <UserBox mini={false} />
-            </div>
-          </div>
-        </div>
+        <MobileDrawer active={item?.to} onClose={() => setMobileOpen(false)} onSelect={go} onOpenSearch={() => { setMobileOpen(false); setPaletteOpen(true); }} />
       )}
 
       <div className="flex">
@@ -141,8 +128,8 @@ export function AdminShell() {
           </div>
         </aside>
 
-        <main data-ui="PageContent" className="min-h-[calc(100vh-48px)] min-w-0 flex-1 bg-slate-50 px-3 py-4 sm:px-5 lg:px-8 lg:py-5">
-          <div className="mb-1.5 md:hidden">
+        <main data-ui="PageContent" className="min-h-[calc(100vh-48px)] min-w-0 flex-1 bg-slate-50 px-3 py-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-5 lg:px-8 lg:py-5 max-sm:mobile:px-4">
+          <div className="mb-1.5 md:hidden mobile:hidden">
             <Breadcrumbs items={breadcrumb} />
           </div>
           <Outlet />
@@ -173,7 +160,7 @@ function IconButton({ label, onClick, className, children }: { label: string; on
       title={label}
       aria-label={label}
       onClick={onClick}
-      className={cn("inline-flex size-7 shrink-0 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900", className)}
+      className={cn("inline-flex size-7 shrink-0 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 mobile:size-9 mobile:rounded-full mobile:[&_svg]:size-[17px]", className)}
     >
       {children}
     </button>
@@ -195,7 +182,7 @@ function TopBar({
   onOpenSearch: () => void;
 }) {
   return (
-    <header data-ui="TopBar" className="sticky top-0 z-40 flex h-12 items-center border-b border-slate-200 bg-white">
+    <header data-ui="TopBar" className="sticky top-0 z-40 flex h-12 items-center border-b border-slate-200 bg-white mobile:h-14 mobile:pt-[env(safe-area-inset-top)] mobile:box-content">
       <div
         data-ui="TopBarBrand"
         className={cn(
@@ -382,8 +369,8 @@ function CommandPalette({ onClose, onSelect }: { onClose: () => void; onSelect: 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/40 px-3 pt-[12vh]" onMouseDown={onClose}>
-      <div className="w-full max-w-[520px] overflow-hidden rounded-xl bg-white shadow-overlay" onMouseDown={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/40 px-3 pt-[12vh] mobile:pt-[max(0.75rem,env(safe-area-inset-top))]" onMouseDown={onClose}>
+      <div className="w-full max-w-[520px] overflow-hidden rounded-xl bg-white shadow-overlay mobile:rounded-2xl" onMouseDown={(e) => e.stopPropagation()}>
         <div data-ui="CommandPalette" className="flex items-center gap-2 border-b border-slate-200 px-3">
           <LuSearch size={15} className="text-slate-400" />
           <input
@@ -404,11 +391,14 @@ function CommandPalette({ onClose, onSelect }: { onClose: () => void; onSelect: 
               else if (e.key === "Escape") onClose();
             }}
             placeholder="Tìm mục… (VD: công ty, gói, tài khoản)"
-            className="h-10 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
+            className="h-10 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400 mobile:h-11"
           />
-          <kbd className="rounded border border-slate-200 px-1.5 text-2xs font-semibold text-slate-500">Esc</kbd>
+          <kbd className="rounded border border-slate-200 px-1.5 text-2xs font-semibold text-slate-500 mobile:hidden">Esc</kbd>
+          <button type="button" onClick={onClose} className="hidden h-8 rounded-full px-3 text-xs font-medium text-brand-600 active:bg-brand-50 mobile:block">
+            Đóng
+          </button>
         </div>
-        <div className="max-h-[360px] overflow-y-auto p-1.5">
+        <div className="max-h-[360px] overflow-y-auto p-1.5 mobile:max-h-[60dvh]">
           {list.map((i, n) => {
             const Icon = i.icon;
             const on = n === idx;
@@ -418,7 +408,7 @@ function CommandPalette({ onClose, onSelect }: { onClose: () => void; onSelect: 
                 type="button"
                 onMouseEnter={() => setIdx(n)}
                 onClick={() => pick(i.to)}
-                className={cn("flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-xs", on ? "bg-brand-50 text-brand-700" : "text-slate-700")}
+                className={cn("flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-xs mobile:h-10 mobile:rounded-lg", on ? "bg-brand-50 text-brand-700" : "text-slate-700")}
               >
                 <Icon size={16} className={on ? "text-brand-600" : "text-slate-500"} />
                 <span className="flex-1 font-medium">{i.label}</span>
@@ -430,6 +420,120 @@ function CommandPalette({ onClose, onSelect }: { onClose: () => void; onSelect: 
           {list.length === 0 && <div className="py-8 text-center text-sm text-slate-400">Không có mục phù hợp</div>}
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * MobileDrawer — menu kéo trái trên điện thoại (kiểu sidebar Google AI Studio, giống NewFrontend):
+ *   đầu (logo + tên · nút thu menu) · nhóm mục (nhãn CHỮ HOA giãn chữ, mục bo tròn)
+ *   chân (hàng icon: tìm nhanh · tải lại · đăng xuất) · tài khoản. Máy tính (≥ lg) không dùng khối này.
+ */
+function MobileDrawer({
+  active,
+  onClose,
+  onSelect,
+  onOpenSearch,
+}: {
+  active?: string;
+  onClose: () => void;
+  onSelect: (to: string) => void;
+  onOpenSearch: () => void;
+}) {
+  const { me, logout } = useAuth();
+  const name = me?.full_name || me?.username || "";
+  const initial = name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "A";
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [onClose]);
+
+  const tool = "flex size-9 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 active:bg-slate-100";
+
+  return (
+    <div className="fixed inset-0 z-50 lg:hidden">
+      <div className="absolute inset-0 animate-[m-fade-in_0.2s_ease] bg-slate-950/40" onClick={onClose} />
+      <aside
+        data-ui="MobileSidebar"
+        className="absolute inset-y-0 left-0 flex w-[min(70vw,264px)] animate-[m-slide-in-left_0.2s_ease-out] flex-col bg-[#f7f8f9]"
+      >
+        <div data-ui="MobileDrawerHeader" className="flex shrink-0 items-center gap-3 pr-3 pl-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-white">
+              <LuGauge size={15} />
+            </span>
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate text-[14px] font-semibold tracking-tight text-slate-900">AutoJob</span>
+              <span className="block text-[10px] font-semibold text-amber-700">Quản trị nền tảng</span>
+            </span>
+          </div>
+          <button
+            type="button"
+            aria-label="Thu menu"
+            title="Thu menu"
+            onClick={onClose}
+            className="ml-auto flex size-10 shrink-0 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+          >
+            <LuPanelLeftClose size={15} />
+          </button>
+        </div>
+
+        <nav data-ui="MobileDrawerNav" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4">
+          {GROUPS.map((g, gi) => (
+            <div key={g.title} data-ui="MobileDrawerGroup" className={cn(gi > 0 && "mt-3.5")}>
+              <div className="mb-1 px-4 text-[9px] font-medium uppercase leading-4 tracking-[0.08em] text-slate-500">{g.title}</div>
+              {g.items.map((it) => {
+                const on = it.to === active;
+                const Icon = it.icon;
+                return (
+                  <button
+                    key={it.to}
+                    type="button"
+                    data-ui="MobileDrawerItem"
+                    aria-current={on ? "page" : undefined}
+                    onClick={() => onSelect(it.to)}
+                    className={cn(
+                      "flex h-9 w-full items-center gap-3 rounded-full px-4 text-left text-[12px] transition-colors",
+                      on ? "bg-brand-100/70 font-semibold text-brand-800" : "text-slate-700 active:bg-slate-200/60",
+                    )}
+                  >
+                    <Icon size={15} className={cn("shrink-0", on ? "text-brand-600" : "text-slate-500")} />
+                    <span className="min-w-0 flex-1 truncate">{it.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        <div data-ui="MobileDrawerFooter" className="shrink-0 border-t border-slate-200 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="flex items-center justify-around">
+            <button type="button" aria-label="Tìm nhanh" title="Tìm nhanh" onClick={onOpenSearch} className={tool}>
+              <LuSearch size={15} />
+            </button>
+            <button type="button" aria-label="Tải lại trang" title="Tải lại trang" onClick={() => window.location.reload()} className={tool}>
+              <LuRefreshCw size={14} />
+            </button>
+            <button type="button" aria-label="Đăng xuất" title="Đăng xuất" onClick={() => void logout()} className={cn(tool, "hover:text-[#ae2e24]")}>
+              <LuLogOut size={15} />
+            </button>
+          </div>
+          <div data-ui="MobileDrawerAccount" className="mt-1 flex w-full items-center gap-3 rounded-full px-2 py-2">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-[11px] font-semibold text-white">{initial}</span>
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block truncate text-[11px] font-medium text-slate-900">{name}</span>
+              <span className="block truncate text-[9px] text-slate-500">{["Quản trị nền tảng", me?.username].filter(Boolean).join(" · ")}</span>
+            </span>
+          </div>
+        </div>
+      </aside>
     </div>
   );
 }

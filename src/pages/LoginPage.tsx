@@ -1,10 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { LuBuilding2, LuEye, LuEyeOff, LuGauge, LuLockKeyhole, LuLogIn, LuShieldCheck, LuUser } from "react-icons/lu";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 
 import { hasSession, passwordLogin, rememberedUsername } from "@/auth/session";
 import { Button, ErrorBox, Field, Input } from "@/components/ui";
+import { hideSplash } from "@/lib/splash";
 
 const ERRORS: Record<string, string> = {
   "not-admin":
@@ -23,7 +24,11 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const error = params.get("error");
-  if (hasSession() && !error) return <Navigate to="/" replace />;
+  const redirecting = hasSession() && !error;
+  useEffect(() => {
+    if (!redirecting) hideSplash();
+  }, [redirecting]);
+  if (redirecting) return <Navigate to="/" replace />;
 
   async function submit(e: FormEvent) {
     e.preventDefault();

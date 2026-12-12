@@ -167,7 +167,7 @@ export function ResourcePage<T extends Row>(props: ResourcePageProps<T>) {
       <Card className="overflow-hidden">
         <ErrorBox error={list.error} />
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table data-ui="ResourceTable" className="w-full text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-left text-xs text-slate-500">
               <tr>
                 {columns.map((c) => {
@@ -204,12 +204,12 @@ export function ResourcePage<T extends Row>(props: ResourcePageProps<T>) {
                     onClick={() => onRowClick?.(row)}
                   >
                     {columns.map((c) => (
-                      <td key={c.key} className={cn("px-2.5 py-1.5 align-middle text-slate-700", c.className)}>
+                      <td key={c.key} data-label={c.header} className={cn("px-2.5 py-1.5 align-middle text-slate-700", c.className)}>
                         {c.render ? c.render(row) : String(row[c.key] ?? "—") || "—"}
                       </td>
                     ))}
                     {showActions && (
-                      <td className="whitespace-nowrap px-2.5 py-1 text-right" onClick={(e) => e.stopPropagation()}>
+                      <td data-ui="RowActions" className="whitespace-nowrap px-2.5 py-1 text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="inline-flex gap-1">
                           {rowActions?.(row)}
                           {fields && allow(canEdit, row) && (
@@ -242,7 +242,7 @@ export function ResourcePage<T extends Row>(props: ResourcePageProps<T>) {
             </tbody>
           </table>
         </div>
-        <div data-ui="Pager" className="flex items-center justify-between border-t border-slate-200 px-2.5 py-1.5 text-xs text-slate-500">
+        <div data-ui="Pager" className="flex items-center justify-between border-t border-slate-200 px-2.5 py-1.5 text-xs text-slate-500 mobile:px-3 mobile:py-2">
           <span>
             {list.data?.count ?? 0} bản ghi {list.isFetching && !list.isLoading && "· đang cập nhật…"}
           </span>

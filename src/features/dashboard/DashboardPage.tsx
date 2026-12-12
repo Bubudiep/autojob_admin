@@ -19,7 +19,7 @@ export default function DashboardPage() {
       <ErrorBox error={stats.error} />
       {stats.isLoading && <Spinner />}
       {s && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 max-sm:mobile:grid-cols-2">
           <Stat label="Công ty" value={s.companies.total} icon={<LuBuilding2 />} />
           <Stat label="Đang hoạt động" value={s.companies.active} icon={<LuCircleCheck />} />
           <Stat label="Hết hạn trong 30 ngày" value={s.companies.expiring} icon={<LuAlarmClock />} />
@@ -40,10 +40,10 @@ export default function DashboardPage() {
           {soon.length === 0 && <p className="text-sm text-slate-500">Không có.</p>}
           <ul className="divide-y divide-slate-100 text-sm">
             {soon.map((c) => (
-              <li key={c.id} className="flex items-center gap-3 py-2">
+              <li key={c.id} className="flex items-center gap-3 py-2 max-sm:mobile:flex-wrap max-sm:mobile:gap-x-2 max-sm:mobile:gap-y-0.5">
                 <Link to={`/cong-ty/${c.id}`} className="font-medium text-brand-600 hover:underline">{c.name}</Link>
                 <ActiveBadge active={c.is_active} />
-                <span className="ml-auto text-slate-500">{c.plan_name} · {date(c.plan_expires_at)} · {bytes(c.storage_used_bytes)}</span>
+                <span className="ml-auto text-slate-500 max-sm:mobile:ml-0 max-sm:mobile:w-full max-sm:mobile:text-xs">{c.plan_name} · {date(c.plan_expires_at)} · {bytes(c.storage_used_bytes)}</span>
               </li>
             ))}
           </ul>
