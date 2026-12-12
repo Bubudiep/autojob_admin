@@ -10,7 +10,71 @@ export type Me = {
   full_name: string;
   email: string;
   is_platform_admin: boolean;
+  is_superuser: boolean;
   must_change_password: boolean;
+};
+
+// --- Vận hành máy chủ (/api/console/ops/) ---
+export type OpsService = {
+  name: string;
+  kind: "systemd" | "container";
+  description: string;
+  state: string;
+  sub_state: string;
+  pid: number | null;
+  since: string;
+  memory: number | null;
+  error: string;
+  actions: string[];
+};
+
+export type OpsStatus = {
+  host: {
+    hostname: string;
+    os: string;
+    python: string;
+    django: string;
+    cpu_count: number | null;
+    load: number[] | null;
+    uptime: number | null;
+    memory: { total?: number; available?: number; swap_total?: number; swap_free?: number };
+    disk: { total: number; used: number; free: number; path: string };
+    files_disk: { total: number; used: number; free: number; path: string } | null;
+    server_time: string;
+  };
+  checks: { name: string; ok: boolean | null; detail: string; ms?: number }[];
+  services: OpsService[];
+  terminal_enabled: boolean;
+};
+
+export type OpsRepo = {
+  name: string;
+  path: string;
+  exists: boolean;
+  error?: string;
+  fetch_error?: string;
+  branch?: string;
+  head?: { hash: string; subject: string; date: string; author: string };
+  dirty?: number;
+  ahead?: number;
+  behind?: number;
+  incoming?: { hash: string; subject: string; author: string; date: string }[];
+  running_job?: number | null;
+};
+
+export type OpsAction = {
+  id: number;
+  kind: "deploy" | "service" | "terminal";
+  target: string;
+  action: string;
+  status: "running" | "success" | "failed";
+  actor: ID | null;
+  actor_name: string;
+  ip: string | null;
+  detail: string;
+  exit_code: number | null;
+  started_at: string;
+  finished_at: string | null;
 };
 
 export type Plan = {

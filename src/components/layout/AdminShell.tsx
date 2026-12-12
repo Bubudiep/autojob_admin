@@ -1,6 +1,10 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { IconType } from "react-icons";
 import {
+  LuActivity,
+  LuRocket,
+  LuScrollText,
+  LuSquareTerminal,
   LuBuilding2,
   LuChevronRight,
   LuCornerDownLeft,
@@ -31,7 +35,7 @@ import { hideSplash } from "@/lib/splash";
  */
 
 type NavItem = { to: string; label: string; icon: IconType };
-type NavGroup = { title: string; items: NavItem[] };
+type NavGroup = { title: string; items: NavItem[]; superuser?: boolean };
 
 const GROUPS: NavGroup[] = [
   { title: "Tổng quan", items: [{ to: "/", label: "Bảng điều khiển", icon: LuLayoutDashboard }] },
@@ -51,13 +55,32 @@ const GROUPS: NavGroup[] = [
   },
 ];
 
+GROUPS.push({
+  title: "Hệ thống",
+  superuser: true,
+  items: [
+    { to: "/he-thong", label: "Tình trạng & dịch vụ", icon: LuActivity },
+    { to: "/he-thong/cap-nhat", label: "Cập nhật code", icon: LuRocket },
+    { to: "/he-thong/nhat-ky", label: "Log hệ thống", icon: LuScrollText },
+    { to: "/he-thong/terminal", label: "Terminal", icon: LuSquareTerminal },
+  ],
+});
+
+/** Nhóm "Hệ thống" chỉ hiện với superuser nền tảng. */
+function useGroups() {
+  const { me } = useAuth();
+  const superuser = !!me?.is_superuser;
+  return useMemo(() => GROUPS.filter((g) => !g.superuser || superuser), [superuser]);
+}
+
 const COLLAPSE_KEY = "autojob-admin:sidebar-collapsed";
 
 function useActive() {
   const { pathname } = useLocation();
   for (const g of GROUPS)
     for (const i of g.items)
-      if (i.to === "/" ? pathname === "/" : matchPath({ path: i.to, end: false }, pathname)) return { group: g, item: i, pathname };
+      if (i.to === "/" || i.to === "/he-thong" ? pathname === i.to : matchPath({ path: i.to, end: false }, pathname))
+        return { group: g, item: i, pathname };
   return { group: null, item: null, pathname };
 }
 
@@ -243,10 +266,11 @@ function Breadcrumbs({ items }: { items: ReactNode[] }) {
 /** SidebarNav — các nhóm (SidebarGroup = SidebarGroupLabel + SidebarItem) */
 function SidebarNav({ active, mini, onSelect }: { active?: string; mini: boolean; onSelect: (to: string) => void }) {
   const navRef = useRef<HTMLElement>(null);
+  const groups = useGroups();
   return (
     <nav ref={navRef} data-ui="SidebarNav" className="relative space-y-3">
       <SidebarActiveIndicator navRef={navRef} watch={`${active}|${mini}`} />
-      {GROUPS.map((g, gi) => (
+      {groups.map((g, gi) => (
         <div key={g.title} data-ui="SidebarGroup">
           {mini ? (
             gi > 0 && <div className="mx-auto mb-3 h-px w-6 bg-slate-300" />
@@ -358,10 +382,11 @@ function CommandPalette({ onClose, onSelect }: { onClose: () => void; onSelect: 
   const [q, setQ] = useState("");
   const [idx, setIdx] = useState(0);
   const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
+  const groups = useGroups();
   const list = useMemo(() => {
     const k = norm(q.trim());
-    return GROUPS.flatMap((g) => g.items.map((i) => ({ ...i, group: g.title }))).filter((i) => !k || norm(`${i.label} ${i.group}`).includes(k));
-  }, [q]);
+    return groups.flatMap((g) => g.items.map((i) => ({ ...i, group: g.title }))).filter((i) => !k || norm(`${i.label} ${i.group}`).includes(k));
+  }, [q, groups]);
 
   const pick = (to: string) => {
     onSelect(to);
@@ -441,6 +466,7 @@ function MobileDrawer({
   onOpenSearch: () => void;
 }) {
   const { me, logout } = useAuth();
+  const groups = useGroups();
   const name = me?.full_name || me?.username || "";
   const initial = name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "A";
 
@@ -486,7 +512,7 @@ function MobileDrawer({
         </div>
 
         <nav data-ui="MobileDrawerNav" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4">
-          {GROUPS.map((g, gi) => (
+          {groups.map((g, gi) => (
             <div key={g.title} data-ui="MobileDrawerGroup" className={cn(gi > 0 && "mt-3.5")}>
               <div className="mb-1 px-4 text-[9px] font-medium uppercase leading-4 tracking-[0.08em] text-slate-500">{g.title}</div>
               {g.items.map((it) => {

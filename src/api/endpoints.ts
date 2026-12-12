@@ -26,6 +26,20 @@ export const api = {
     update: (id: T.ID, data: Partial<T.AppModule>) => http<T.AppModule>(`${base("apps")}${id}/`, { method: "PATCH", body: data }),
     remove: (id: T.ID) => http<void>(`${base("apps")}${id}/`, { method: "DELETE" }),
   },
+  /** Vận hành máy chủ — chỉ superuser, máy chủ bật OPS_ENABLED. */
+  ops: {
+    status: () => http<T.OpsStatus>(base("ops/status")),
+    service: (name: string, action: string) =>
+      http<{ ok: boolean; output: string }>(`${base("ops/services")}${name}/${action}/`, { method: "POST" }),
+    repos: (fetch = false) => http<T.OpsRepo[]>(base("ops/repos"), { query: { fetch: fetch ? 1 : undefined } }),
+    deploy: (name: string) => http<T.OpsAction>(`${base("ops/repos")}${name}/deploy/`, { method: "POST" }),
+    actions: (kind?: string) => http<T.OpsAction[]>(base("ops/actions"), { query: { kind } }),
+    action: (id: number, offset = 0) =>
+      http<T.OpsAction & { log: string; offset: number }>(`${base("ops/actions")}${id}/`, { query: { offset } }),
+    logSources: () => http<{ sources: { key: string; label: string }[] }>(base("ops/logs")),
+    log: (source: string, lines: number, q: string, since: string) =>
+      http<{ ok: boolean; text: string }>(base("ops/logs"), { query: { source, lines, q, since } }),
+  },
   plans: createResource<T.Plan>("plans", base("plans")),
   accounts: createResource<T.Account>("accounts", base("accounts")),
   stats: () => http<T.ConsoleStats>("/api/console/stats/"),

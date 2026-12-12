@@ -16,6 +16,10 @@ const CompanyDetail = lazy(() => import("@/features/companies/CompanyDetailPage"
 const Accounts = lazy(() => import("@/features/accounts/AccountsPage"));
 const Plans = lazy(() => import("@/features/plans/PlansPage"));
 const Apps = lazy(() => import("@/features/apps/AppsPage"));
+const SystemStatus = lazy(() => import("@/features/system/SystemStatusPage"));
+const Deploy = lazy(() => import("@/features/system/DeployPage"));
+const SystemLogs = lazy(() => import("@/features/system/LogsPage"));
+const Terminal = lazy(() => import("@/features/system/TerminalPage"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -42,6 +46,10 @@ export default function App() {
               <Route path="tai-khoan" element={<L><Accounts /></L>} />
               <Route path="goi-dich-vu" element={<L><Plans /></L>} />
               <Route path="ung-dung" element={<L><Apps /></L>} />
+              <Route path="he-thong" element={<L><SystemStatus /></L>} />
+              <Route path="he-thong/cap-nhat" element={<L><Deploy /></L>} />
+              <Route path="he-thong/nhat-ky" element={<L><SystemLogs /></L>} />
+              <Route path="he-thong/terminal" element={<L><Terminal /></L>} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
