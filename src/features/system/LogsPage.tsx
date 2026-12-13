@@ -96,7 +96,10 @@ export default function LogsPage() {
       </Card>
       {(sources.error || log.error) && <ErrorBox error={sources.error ?? log.error} />}
       {log.data && !log.data.ok && <p className="text-sm text-amber-700">Lệnh đọc log báo lỗi — xem nội dung bên dưới.</p>}
-      <pre ref={pre} className="h-[65vh] overflow-auto rounded-lg bg-slate-950 p-3 font-mono text-xs leading-5 text-slate-200">
+      <pre
+        ref={pre}
+        className="h-[65vh] overflow-auto rounded-lg bg-slate-950 p-3 font-mono text-[11px] leading-4 whitespace-pre-wrap break-all text-slate-200 sm:text-xs sm:leading-5"
+      >
         {(log.data?.text || (log.isLoading ? "Đang tải…" : "(trống)")).split("\n").map((line, i) => (
           <div key={i} className={lineClass(line)}>
             {line || " "}
