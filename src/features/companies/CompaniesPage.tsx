@@ -44,6 +44,9 @@ export default function CompaniesPage() {
         { key: "users_count", header: "Tài khoản", render: (c) => (
           <Meter used={c.users_count} max={c.max_users} label={`${c.users_count}${c.max_users ? ` / ${c.max_users}` : ""}`} />
         ) },
+        { key: "workers_count", header: "Người lao động", render: (c) => (
+          <Meter used={c.workers_count} max={c.max_workers} label={`${c.workers_count}${c.max_workers ? ` / ${c.max_workers}` : ""}`} />
+        ) },
         { key: "storage", header: "Dung lượng", render: (c) => (
           <Meter used={c.storage_used_bytes} max={c.max_storage_bytes}
             label={`${bytes(c.storage_used_bytes)}${c.max_storage_bytes ? ` / ${bytes(c.max_storage_bytes)}` : ""}`} />

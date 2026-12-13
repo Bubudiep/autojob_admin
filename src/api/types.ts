@@ -84,6 +84,7 @@ export type Plan = {
   description: string;
   max_users: number | null;
   max_storage_mb: number | null;
+  max_workers: number | null;
   price_per_month: string;
   features: string[];
   is_active: boolean;
@@ -118,6 +119,9 @@ export type Company = {
   max_storage_mb_override: number | null;
   max_users: number | null;
   max_storage_bytes: number | null;
+  max_workers_override: number | null;
+  max_workers: number | null;
+  workers_count: number;
   users_count: number;
   storage_used_bytes: number;
   is_active: boolean;
@@ -212,6 +216,8 @@ export type Account = {
 export type CompanyUsage = {
   users: { total: number; active: number } & Record<Role, number>;
   max_users: number | null;
+  workers: number;
+  max_workers: number | null;
   storage_used_bytes: number;
   storage_on_disk_bytes: number;
   max_storage_bytes: number | null;

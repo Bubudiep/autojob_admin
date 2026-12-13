@@ -48,10 +48,10 @@ function InfoTab({ company }: { company: Company }) {
   function submit(e: FormEvent) {
     e.preventDefault();
     const { name, short_name, tax_code, representative, phone, email, website, address, description, primary_color,
-      plan, plan_started_at, plan_expires_at, max_users_override, max_storage_mb_override, is_active, note } = draft;
+      plan, plan_started_at, plan_expires_at, max_users_override, max_storage_mb_override, max_workers_override, is_active, note } = draft;
     save.mutate({ name, short_name, tax_code, representative, phone, email, website, address, description, primary_color,
       plan, plan_started_at: plan_started_at || null, plan_expires_at: plan_expires_at || null,
-      max_users_override, max_storage_mb_override, is_active, note });
+      max_users_override, max_storage_mb_override, max_workers_override, is_active, note });
   }
 
   return (
@@ -92,6 +92,9 @@ function InfoTab({ company }: { company: Company }) {
             <Field label="Hết hạn"><Input type="date" value={draft.plan_expires_at ?? ""} onChange={(e) => set("plan_expires_at", e.target.value)} /></Field>
             <Field label="Số tài khoản tối đa (ghi đè)" hint="Trống = theo gói">
               <Input type="number" min={0} value={draft.max_users_override ?? ""} onChange={(e) => set("max_users_override", num(e.target.value))} />
+            </Field>
+            <Field label="Số người lao động tối đa (ghi đè)" hint="Trống = theo gói">
+              <Input type="number" min={0} value={draft.max_workers_override ?? ""} onChange={(e) => set("max_workers_override", num(e.target.value))} />
             </Field>
             <Field label="Dung lượng tối đa MB (ghi đè)" hint="Trống = theo gói">
               <Input type="number" min={0} value={draft.max_storage_mb_override ?? ""} onChange={(e) => set("max_storage_mb_override", num(e.target.value))} />
@@ -163,6 +166,11 @@ function UsageTab({ company }: { company: Company }) {
             <li key={r} className="flex justify-between"><span>{ROLE_LABEL[r]}</span><span className="font-medium">{u.users[r]}</span></li>
           ))}
         </ul>
+      </Card>
+      <Card className="space-y-3 p-4">
+        <h3 className="text-base font-semibold text-slate-900">Người lao động</h3>
+        <Meter used={u.workers} max={u.max_workers} label={`${u.workers}${u.max_workers ? ` / ${u.max_workers}` : ""} người lao động`} />
+        <p className="text-sm text-slate-600">Đạt giới hạn thì công ty không thêm được người lao động mới (sửa / xem vẫn bình thường).</p>
       </Card>
       <Card className="space-y-3 p-4">
         <h3 className="text-base font-semibold text-slate-900">Dung lượng</h3>
