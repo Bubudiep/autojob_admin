@@ -7,7 +7,7 @@ export default function PlansPage() {
   return (
     <ResourcePage<Plan>
       title="Gói dịch vụ"
-      description="Giới hạn số tài khoản, người lao động và dung lượng của từng gói. Để trống = không giới hạn."
+      description="Giới hạn số tài khoản, người lao động, nhà máy, đối tác và dung lượng của từng gói. Để trống = không giới hạn."
       resource={api.plans}
       searchable={false}
       defaultOrdering=""
@@ -16,6 +16,8 @@ export default function PlansPage() {
         { key: "price_per_month", header: "Giá / tháng", render: (p) => money(p.price_per_month) },
         { key: "max_users", header: "Tài khoản", render: (p) => p.max_users ?? "∞" },
         { key: "max_workers", header: "Người lao động", render: (p) => p.max_workers ?? "∞" },
+        { key: "max_factories", header: "Nhà máy", render: (p) => p.max_factories ?? "∞" },
+        { key: "max_partners", header: "Đối tác", render: (p) => p.max_partners ?? "∞" },
         { key: "max_storage_mb", header: "Dung lượng", render: (p) => (p.max_storage_mb ? `${p.max_storage_mb} MB` : "∞") },
         { key: "companies_count", header: "Công ty dùng" },
         { key: "is_active", header: "Bán", render: (p) => <ActiveBadge active={p.is_active} on="Đang bán" off="Ngừng bán" /> },
@@ -27,6 +29,8 @@ export default function PlansPage() {
         { name: "order", label: "Thứ tự", type: "number" },
         { name: "max_users", label: "Số tài khoản tối đa", type: "number" },
         { name: "max_workers", label: "Số người lao động tối đa", type: "number" },
+        { name: "max_factories", label: "Số nhà máy tối đa", type: "number" },
+        { name: "max_partners", label: "Số nhà chính / đối tác tối đa", type: "number" },
         { name: "max_storage_mb", label: "Dung lượng tối đa (MB)", type: "number" },
         { name: "is_active", label: "Đang bán", type: "checkbox" },
         { name: "description", label: "Mô tả", type: "textarea" },

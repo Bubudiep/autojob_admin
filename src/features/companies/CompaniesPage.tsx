@@ -47,6 +47,11 @@ export default function CompaniesPage() {
         { key: "workers_count", header: "Người lao động", render: (c) => (
           <Meter used={c.workers_count} max={c.max_workers} label={`${c.workers_count}${c.max_workers ? ` / ${c.max_workers}` : ""}`} />
         ) },
+        { key: "factories_count", header: "Nhà máy / đối tác", render: (c) => (
+          <span className="text-sm tabular-nums">
+            {c.factories_count}{c.max_factories != null ? `/${c.max_factories}` : ""} · {c.partners_count}{c.max_partners != null ? `/${c.max_partners}` : ""}
+          </span>
+        ) },
         { key: "storage", header: "Dung lượng", render: (c) => (
           <Meter used={c.storage_used_bytes} max={c.max_storage_bytes}
             label={`${bytes(c.storage_used_bytes)}${c.max_storage_bytes ? ` / ${bytes(c.max_storage_bytes)}` : ""}`} />

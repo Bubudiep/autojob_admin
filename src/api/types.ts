@@ -85,6 +85,8 @@ export type Plan = {
   max_users: number | null;
   max_storage_mb: number | null;
   max_workers: number | null;
+  max_factories: number | null;
+  max_partners: number | null;
   price_per_month: string;
   features: string[];
   is_active: boolean;
@@ -122,6 +124,12 @@ export type Company = {
   max_workers_override: number | null;
   max_workers: number | null;
   workers_count: number;
+  max_factories_override: number | null;
+  max_factories: number | null;
+  factories_count: number;
+  max_partners_override: number | null;
+  max_partners: number | null;
+  partners_count: number;
   users_count: number;
   storage_used_bytes: number;
   is_active: boolean;
@@ -218,6 +226,10 @@ export type CompanyUsage = {
   max_users: number | null;
   workers: number;
   max_workers: number | null;
+  factories: number;
+  max_factories: number | null;
+  partners: number;
+  max_partners: number | null;
   storage_used_bytes: number;
   storage_on_disk_bytes: number;
   max_storage_bytes: number | null;
