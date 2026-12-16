@@ -19,6 +19,11 @@ export default function PlansPage() {
         { key: "max_factories", header: "Nhà máy", render: (p) => p.max_factories ?? "∞" },
         { key: "max_partners", header: "Đối tác", render: (p) => p.max_partners ?? "∞" },
         { key: "max_storage_mb", header: "Dung lượng", render: (p) => (p.max_storage_mb ? `${p.max_storage_mb} MB` : "∞") },
+        {
+          key: "features",
+          header: "Tính năng",
+          render: (p) => [p.feature_liquid_glass && "Liquid Glass", p.feature_desktop_client && "App máy tính"].filter(Boolean).join(", ") || "—",
+        },
         { key: "companies_count", header: "Công ty dùng" },
         { key: "is_active", header: "Bán", render: (p) => <ActiveBadge active={p.is_active} on="Đang bán" off="Ngừng bán" /> },
       ]}
@@ -32,6 +37,8 @@ export default function PlansPage() {
         { name: "max_factories", label: "Số nhà máy tối đa", type: "number" },
         { name: "max_partners", label: "Số nhà chính / đối tác tối đa", type: "number" },
         { name: "max_storage_mb", label: "Dung lượng tối đa (MB)", type: "number" },
+        { name: "feature_liquid_glass", label: "Giao diện Liquid Glass", type: "checkbox" },
+        { name: "feature_desktop_client", label: "App máy tính riêng", type: "checkbox" },
         { name: "is_active", label: "Đang bán", type: "checkbox" },
         { name: "description", label: "Mô tả", type: "textarea" },
       ]}

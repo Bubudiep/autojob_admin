@@ -89,6 +89,8 @@ export type Plan = {
   max_partners: number | null;
   price_per_month: string;
   features: string[];
+  feature_liquid_glass: boolean;
+  feature_desktop_client: boolean;
   is_active: boolean;
   order: number;
   companies_count: number;
@@ -138,6 +140,8 @@ export type Company = {
   theme: Partial<ThemeVars>;
   /** Theme đang áp dụng = mặc định + primary_color + theme. */
   effective_theme: ThemeVars;
+  /** Tính năng gói đang mở khoá (còn hạn): liquid_glass, desktop_client */
+  features: string[];
   created_at: string;
   updated_at: string;
 };
@@ -149,6 +153,8 @@ export type ThemeVars = {
   font: "be-vietnam-pro" | "inter" | "system";
   density: "compact" | "comfortable";
   page_bg: string;
+  /** classic: giao diện thường · glass: Liquid Glass (chỉ khi gói có tính năng liquid_glass) */
+  style: "classic" | "glass";
 };
 
 /** App trong danh mục của nền tảng (mục menu của NewFrontend). */

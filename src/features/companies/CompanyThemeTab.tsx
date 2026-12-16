@@ -19,12 +19,17 @@ const DEFAULT: ThemeVars = {
   font: "be-vietnam-pro",
   density: "compact",
   page_bg: "#f7f8f9",
+  style: "classic",
 };
 
 const PRIMARY_PRESETS = ["#0c66e4", "#1f845a", "#0f9a95", "#6e5dc6", "#c9372c", "#e56910", "#a54800", "#172b4d"];
 const BG_PRESETS = ["#f7f8f9", "#ffffff", "#f4f5f7", "#f0f7f7", "#faf8f5"];
 
 const OPTIONS = {
+  style: [
+    ["classic", "Thường"],
+    ["glass", "Liquid Glass"],
+  ],
   sidebar: [
     ["light", "Sáng"],
     ["dark", "Tối"],
@@ -72,6 +77,7 @@ export function CompanyThemeTab({ company }: { company: Company }) {
     mutationFn: () => api.companies.update(company.id, { theme: {}, primary_color: "" }),
     onSuccess: onSaved,
   });
+  const glassAvailable = company.features?.includes("liquid_glass") ?? false;
   const dirty = JSON.stringify(t) !== JSON.stringify(company.effective_theme);
 
   return (
@@ -92,6 +98,16 @@ export function CompanyThemeTab({ company }: { company: Company }) {
         <div className="space-y-4">
           <ErrorBox error={save.error ?? reset.error} />
 
+          <Section
+            label="Kiểu giao diện"
+            hint={
+              glassAvailable
+                ? "Gói của công ty có Liquid Glass: mặc định bật. Chọn Thường nếu công ty không muốn dùng."
+                : "Liquid Glass chỉ có ở gói Cao cấp / Siêu cấp (hoặc gói có bật tính năng này)."
+            }
+          >
+            <Segmented value={glassAvailable ? t.style : "classic"} options={OPTIONS.style} onChange={(v) => set("style", v)} disabled={!glassAvailable} />
+          </Section>
           <Section label="Màu chính" hint="Nút, mục đang chọn, liên kết. Các sắc độ đậm / nhạt tự sinh từ màu này.">
             <ColorPicker value={t.primary} presets={PRIMARY_PRESETS} onChange={(v) => set("primary", v)} />
           </Section>
@@ -182,18 +198,21 @@ function Segmented<V extends string>({
   options,
   onChange,
   vertical,
+  disabled,
 }: {
   value: V;
   options: readonly (readonly [V, string])[];
   onChange: (v: V) => void;
   vertical?: boolean;
+  disabled?: boolean;
 }) {
   return (
-    <div className={cn("inline-flex gap-1 rounded-md bg-slate-100 p-0.5", vertical && "flex w-full flex-col")}>
+    <div className={cn("inline-flex gap-1 rounded-md bg-slate-100 p-0.5", vertical && "flex w-full flex-col", disabled && "opacity-50")}>
       {options.map(([v, label]) => (
         <button
           key={v}
           type="button"
+          disabled={disabled}
           onClick={() => onChange(v)}
           className={cn(
             "rounded px-2.5 py-1 text-left text-xs font-medium transition-colors",
@@ -216,10 +235,16 @@ function ThemePreview({ company, t }: { company: Company; t: ThemeVars }) {
   const brand50 = `color-mix(in oklab, ${t.primary} 9%, white)`;
   const items = ["Tổng quan", "Người lao động", "Chấm công", "Tạm ứng", "Trò chuyện"];
   const root: CSSProperties = { fontFamily: FONT_CSS[t.font], fontSize: fs(11) };
+  const glass = t.style === "glass";
+  // Liquid Glass: nền loang màu chính, khối kính mờ trong suốt (giống NewFrontend html[data-style=glass])
+  const pane: CSSProperties = glass
+    ? { background: "rgb(255 255 255 / 0.55)", backdropFilter: "blur(18px) saturate(180%)", borderColor: "rgb(255 255 255 / 0.7)", borderRadius: 16, boxShadow: "0 8px 24px rgb(15 23 42 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.9)" }
+    : { borderRadius: r + 2 };
+  const wallpaper = `radial-gradient(60% 70% at 10% 10%, color-mix(in oklab, ${t.primary} 45%, white), transparent), radial-gradient(50% 60% at 90% 20%, color-mix(in oklab, ${t.primary} 25%, #f0abfc), transparent), radial-gradient(70% 70% at 60% 100%, color-mix(in oklab, ${t.primary} 30%, #5eead4), transparent), #eef2f7`;
   return (
-    <div className="overflow-hidden rounded-lg border border-slate-200 bg-white" style={root}>
-      <div className="flex h-10 items-center border-b border-slate-200">
-        <div className="flex h-full w-44 items-center gap-2 border-r px-3" style={{ background: sb.bg, borderColor: sb.border, color: sb.fg }}>
+    <div className="overflow-hidden rounded-lg border border-slate-200 bg-white" style={glass ? { ...root, background: wallpaper } : root}>
+      <div className="flex h-10 items-center border-b border-slate-200" style={glass ? { background: "rgb(255 255 255 / 0.5)", backdropFilter: "blur(18px)" } : undefined}>
+        <div className="flex h-full w-44 items-center gap-2 border-r px-3" style={{ background: glass ? "transparent" : sb.bg, borderColor: sb.border, color: glass ? undefined : sb.fg }}>
           <span className="size-5 shrink-0" style={{ background: t.primary, borderRadius: r }} />
           <span className="truncate font-semibold">{company.short_name || company.name}</span>
         </div>
@@ -228,7 +253,7 @@ function ThemePreview({ company, t }: { company: Company; t: ThemeVars }) {
         </div>
       </div>
       <div className="flex" style={{ minHeight: 300 }}>
-        <div className="w-44 shrink-0 space-y-px border-r p-2" style={{ background: sb.bg, borderColor: sb.border }}>
+        <div className="w-44 shrink-0 space-y-px border-r p-2" style={glass ? { background: `color-mix(in oklab, ${sb.bg} 45%, transparent)`, backdropFilter: "blur(18px)", borderColor: "rgb(255 255 255 / 0.6)" } : { background: sb.bg, borderColor: sb.border }}>
           <div className="mb-1 px-2" style={{ color: sb.muted, fontSize: fs(10) }}>Công & lương</div>
           {items.map((it, i) => (
             <div
@@ -247,17 +272,17 @@ function ThemePreview({ company, t }: { company: Company; t: ThemeVars }) {
             </div>
           ))}
         </div>
-        <div className="flex-1 p-4" style={{ background: t.page_bg }}>
+        <div className="flex-1 p-4" style={{ background: glass ? "transparent" : t.page_bg }}>
           <div className="mb-3 flex items-center justify-between">
             <div>
               <div className="font-semibold text-slate-900" style={{ fontSize: fs(14) }}>Tạm ứng</div>
               <div className="text-slate-500" style={{ fontSize: fs(10) }}>Đề nghị tạm ứng của người lao động</div>
             </div>
-            <span className="px-3 py-1.5 font-medium text-white" style={{ background: t.primary, borderRadius: r, fontSize: fs(11) }}>
+            <span className="px-3 py-1.5 font-medium text-white" style={{ background: t.primary, borderRadius: glass ? 999 : r, fontSize: fs(11), boxShadow: glass ? "inset 0 1px 0 rgb(255 255 255 / 0.4), 0 4px 12px -4px " + t.primary : undefined }}>
               + Tạo đề nghị
             </span>
           </div>
-          <div className="border border-slate-200 bg-white" style={{ borderRadius: r + 2 }}>
+          <div className="border border-slate-200 bg-white" style={pane}>
             {["Nguyễn Văn A", "Trần Thị B", "Lê Văn C"].map((n, i) => (
               <div key={n} className="flex items-center justify-between border-b border-slate-100 px-3 py-2 last:border-0">
                 <span className="text-slate-700">{n}</span>
